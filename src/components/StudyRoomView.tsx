@@ -129,7 +129,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try {
-        new Notification('Nhắc nhở Kỷ Luật — Tự Chủ', {
+        new Notification('Nhắc nhở Kỷ Luật — Study for Myself', {
           body: msg,
         });
       } catch {

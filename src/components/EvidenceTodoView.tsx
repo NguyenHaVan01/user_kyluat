@@ -130,7 +130,7 @@ export const EvidenceTodoView: React.FC<EvidenceTodoViewProps> = ({
 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try {
-        new Notification('Thiếu ảnh bằng chứng — Tự Chủ', {
+        new Notification('Thiếu ảnh bằng chứng — Study for Myself', {
           body: `${todo.title}: ${message}`,
         });
       } catch {
@@ -252,7 +252,7 @@ export const EvidenceTodoView: React.FC<EvidenceTodoViewProps> = ({
       playAlertChime('break_overtime');
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification('Thiếu ảnh bằng chứng — Tự Chủ', {
+          new Notification('Thiếu ảnh bằng chứng — Study for Myself', {
             body: `${targetTodo.title}: ${message}`,
           });
         } catch {

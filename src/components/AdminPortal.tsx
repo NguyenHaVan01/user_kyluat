@@ -186,7 +186,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white">Cổng Quản Trị Admin — Tự Chủ</h1>
+              <h1 className="text-lg font-bold text-white">Cổng Quản Trị Admin — Study for Myself</h1>
               <p className="text-xs text-slate-400">Khu vực điều khiển dành riêng cho quản trị viên</p>
             </div>
           </div>
@@ -256,7 +256,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-base font-bold tracking-tight text-white font-display">
-            Quản Trị Tự Chủ
+            Quản Trị · Study for Myself
           </span>
         </div>
 

@@ -131,7 +131,7 @@ function MainApp() {
           setActiveToastReminder(`Đến giờ thực hiện: ${p.title} (${p.reminderTime})`);
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             try {
-              new Notification('Nhắc nhở Lịch trình — Tự Chủ', {
+              new Notification('Nhắc nhở Lịch trình — Study for Myself', {
                 body: `${p.title} (${p.reminderTime})`,
               });
             } catch {
@@ -199,7 +199,7 @@ function MainApp() {
       playAlertChime('break_overtime');
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification('Thiếu ảnh bằng chứng — Tự Chủ', {
+          new Notification('Thiếu ảnh bằng chứng — Study for Myself', {
             body: `${todo.title}: ${message}`,
           });
         } catch {
@@ -303,7 +303,7 @@ function MainApp() {
         <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
           <div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white font-display">
-              Tự Chủ
+              Study for Myself
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
               Quản trị viên hiện yêu cầu đăng nhập tài khoản Google để sử dụng ứng dụng và lưu dữ liệu kỷ luật cá nhân.
@@ -352,7 +352,7 @@ function MainApp() {
             onClick={() => setActiveTab('overview')}
             className="text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer font-display"
           >
-            Tự Chủ
+            Study for Myself
           </button>
 
           {/* Vùng 2: 4 liên kết điều hướng dạng chữ sạch sẽ */}
@@ -867,7 +867,7 @@ function MainApp() {
       {isAdminUser && (
         <footer className="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Tự Chủ · Không gian kỷ luật cá nhân</span>
+            <span>Study for Myself · Không gian kỷ luật cá nhân</span>
             <button
               type="button"
               onClick={navigateToAdmin}
