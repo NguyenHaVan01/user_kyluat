@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
-import { Award, Flame, LogOut, Moon, ShieldCheck, Sun, Upload, X } from 'lucide-react';
+import { Award, CheckCircle2, Flame, Lock, LogOut, Medal, Moon, ShieldCheck, Sun, Upload, X } from 'lucide-react';
 import {
   ADMIN_EMAIL,
   compressImageToDataUrl,
   DISCIPLINE_RANKS,
   DisciplineStreakStats,
+  MonthlyAchievementSummary,
   STUDY_BACKDROP_PRESETS,
 } from '../constants';
 import { UserProfile } from '../types';
@@ -15,6 +16,7 @@ interface ProfileModalProps {
   user: User | null;
   profile: UserProfile;
   streakStats: DisciplineStreakStats;
+  monthlySummary: MonthlyAchievementSummary;
   onClose: () => void;
   onUpdateProfile: (
     patch: Partial<
@@ -40,6 +42,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   user,
   profile,
   streakStats,
+  monthlySummary,
   onClose,
   onUpdateProfile,
   onSignInGoogle,
@@ -208,6 +211,46 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* Huy hiệu thành tựu tháng */}
+        <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Medal className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Huy hiệu {monthlySummary.monthLabel}
+              </span>
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              {monthlySummary.unlockedCount}/{monthlySummary.totalCount} đã mở · {monthlySummary.focusHours} giờ · {monthlySummary.completedTodos} To-do
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {monthlySummary.achievements.map((ach) => (
+              <div
+                key={ach.id}
+                className={`px-3 py-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${
+                  ach.unlocked
+                    ? ach.accentClass
+                    : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/40'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="font-semibold truncate">{ach.title}</div>
+                  <div className="text-[11px] font-mono tabular-nums opacity-85">
+                    {ach.current}/{ach.target} {ach.unitLabel} ({ach.progressPercent}%)
+                  </div>
+                </div>
+                {ach.unlocked ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                )}
+              </div>
+            ))}
           </div>
         </div>
 

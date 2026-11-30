@@ -428,3 +428,184 @@ export function calculateDisciplineStreak(
   };
 }
 
+export type AchievementCategory = 'focus' | 'todos';
+
+export interface MonthlyAchievement {
+  id: string;
+  title: string;
+  description: string;
+  category: AchievementCategory;
+  target: number;
+  unitLabel: string;
+  current: number;
+  progressPercent: number;
+  unlocked: boolean;
+  tierLabel: string;
+  accentClass: string;
+}
+
+export interface MonthlyAchievementSummary {
+  monthKey: string;
+  monthLabel: string;
+  focusMinutes: number;
+  focusHours: number;
+  completedTodos: number;
+  unlockedCount: number;
+  totalCount: number;
+  achievements: MonthlyAchievement[];
+}
+
+export function calculateMonthlyAchievements(
+  plans: DisciplinePlan[],
+  todos: EvidenceTodo[],
+  focusSessions: { dateKey: string; minutes: number }[],
+  referenceDate = new Date()
+): MonthlyAchievementSummary {
+  const monthKey = getTodayKey(referenceDate).slice(0, 7);
+  const [year, month] = monthKey.split('-');
+  const monthLabel = `Tháng ${Number(month)}/${year}`;
+
+  const sessionMins = focusSessions
+    .filter((s) => s.dateKey && s.dateKey.startsWith(monthKey))
+    .reduce((sum, s) => sum + s.minutes, 0);
+  const planMins = plans
+    .filter((p) => p.completed && p.dateKey && p.dateKey.startsWith(monthKey))
+    .reduce((sum, p) => sum + p.targetMinutes, 0);
+  const todoMins = todos
+    .filter((t) => t.completed && t.dateKey && t.dateKey.startsWith(monthKey))
+    .reduce((sum, t) => sum + t.focusMinutes, 0);
+
+  const focusMinutes = sessionMins + planMins + todoMins;
+  const focusHours = Math.round((focusMinutes / 60) * 10) / 10;
+
+  const completedTodos = todos.filter(
+    (t) => t.completed && t.dateKey && t.dateKey.startsWith(monthKey)
+  ).length;
+
+  const defs: Array<{
+    id: string;
+    title: string;
+    description: string;
+    category: AchievementCategory;
+    target: number;
+    unitLabel: string;
+    tierLabel: string;
+    accentClass: string;
+  }> = [
+    {
+      id: 'focus_5h',
+      title: 'Khởi Động Tập Trung',
+      description: 'Tích lũy 5 giờ tập trung trong tháng',
+      category: 'focus',
+      target: 5,
+      unitLabel: 'giờ',
+      tierLabel: 'Cấp 1',
+      accentClass:
+        'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300',
+    },
+    {
+      id: 'focus_15h',
+      title: 'Đà Học Bền Bỉ',
+      description: 'Tích lũy 15 giờ tập trung trong tháng',
+      category: 'focus',
+      target: 15,
+      unitLabel: 'giờ',
+      tierLabel: 'Cấp 2',
+      accentClass:
+        'bg-blue-50/70 dark:bg-blue-950/35 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300',
+    },
+    {
+      id: 'focus_30h',
+      title: 'Chiến Binh Phòng Học',
+      description: 'Tích lũy 30 giờ tập trung trong tháng',
+      category: 'focus',
+      target: 30,
+      unitLabel: 'giờ',
+      tierLabel: 'Cấp 3',
+      accentClass:
+        'bg-indigo-50/70 dark:bg-indigo-950/35 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300',
+    },
+    {
+      id: 'focus_60h',
+      title: 'Bậc Thầy Tập Trung Sâu',
+      description: 'Tích lũy 60 giờ tập trung trong tháng',
+      category: 'focus',
+      target: 60,
+      unitLabel: 'giờ',
+      tierLabel: 'Cấp 4',
+      accentClass:
+        'bg-amber-50/80 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300',
+    },
+    {
+      id: 'todo_5',
+      title: 'Người Giữ Cam Kết',
+      description: 'Hoàn thành 5 To-do có ảnh bằng chứng trong tháng',
+      category: 'todos',
+      target: 5,
+      unitLabel: 'To-do',
+      tierLabel: 'Cấp 1',
+      accentClass:
+        'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300',
+    },
+    {
+      id: 'todo_15',
+      title: 'Thực Chiến Kỷ Luật',
+      description: 'Hoàn thành 15 To-do có ảnh bằng chứng trong tháng',
+      category: 'todos',
+      target: 15,
+      unitLabel: 'To-do',
+      tierLabel: 'Cấp 2',
+      accentClass:
+        'bg-blue-50/70 dark:bg-blue-950/35 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300',
+    },
+    {
+      id: 'todo_30',
+      title: 'Cỗ Máy Hoàn Thành',
+      description: 'Hoàn thành 30 To-do có ảnh bằng chứng trong tháng',
+      category: 'todos',
+      target: 30,
+      unitLabel: 'To-do',
+      tierLabel: 'Cấp 3',
+      accentClass:
+        'bg-indigo-50/70 dark:bg-indigo-950/35 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300',
+    },
+    {
+      id: 'todo_50',
+      title: 'Huyền Thoại Kỷ Luật Tháng',
+      description: 'Hoàn thành 50 To-do có ảnh bằng chứng trong tháng',
+      category: 'todos',
+      target: 50,
+      unitLabel: 'To-do',
+      tierLabel: 'Cấp 4',
+      accentClass:
+        'bg-amber-50/80 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300',
+    },
+  ];
+
+  const achievements: MonthlyAchievement[] = defs.map((d) => {
+    const rawCurrent = d.category === 'focus' ? focusHours : completedTodos;
+    const unlocked = rawCurrent >= d.target;
+    const progressPercent = Math.min(100, Math.round((rawCurrent / d.target) * 100));
+    return {
+      ...d,
+      current: Math.min(rawCurrent, d.target),
+      progressPercent,
+      unlocked,
+    };
+  });
+
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+
+  return {
+    monthKey,
+    monthLabel,
+    focusMinutes,
+    focusHours,
+    completedTodos,
+    unlockedCount,
+    totalCount: achievements.length,
+    achievements,
+  };
+}
+
+

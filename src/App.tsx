@@ -16,6 +16,7 @@ import {
   Star,
   Wrench,
 } from 'lucide-react';
+import { AchievementsPanel } from './components/AchievementsPanel';
 import { AdminPortal } from './components/AdminPortal';
 import { ChartsSection } from './components/ChartsSection';
 import { DailyReviewView } from './components/DailyReviewView';
@@ -24,9 +25,11 @@ import { EvidenceTodoView } from './components/EvidenceTodoView';
 import { PlannerView } from './components/PlannerView';
 import { ProfileModal } from './components/ProfileModal';
 import { StudyRoomView } from './components/StudyRoomView';
+import { WeeklyDisciplinePanel } from './components/WeeklyDisciplinePanel';
 import {
   ADMIN_EMAIL,
   calculateDisciplineStreak,
+  calculateMonthlyAchievements,
   getTodayKey,
   MISSING_EVIDENCE_WARNINGS,
   MODE_LABELS,
@@ -159,6 +162,10 @@ function MainApp() {
   const streakStats = useMemo(
     () => calculateDisciplineStreak(plans, todos),
     [plans, todos]
+  );
+  const monthlySummary = useMemo(
+    () => calculateMonthlyAchievements(plans, todos, focusSessions),
+    [plans, todos, focusSessions]
   );
   const todayReview = useMemo(
     () => dailyReviews.find((r) => r.dateKey === todayKey) || null,
@@ -536,7 +543,7 @@ function MainApp() {
                 </div>
                 <div className="text-[11px] font-mono tabular-nums opacity-85 whitespace-nowrap inline-flex items-center gap-1">
                   <Flame className="w-3 h-3" />
-                  {streakStats.currentStreak} ngày 100%
+                  {streakStats.currentStreak} ngày 100% · {monthlySummary.unlockedCount}/{monthlySummary.totalCount} huy hiệu
                 </div>
               </div>
             </button>
@@ -608,6 +615,20 @@ function MainApp() {
                   plans={plans}
                   todos={todos}
                   focusSessions={focusSessions}
+                />
+
+                <WeeklyDisciplinePanel
+                  plans={plans}
+                  todos={todos}
+                  focusSessions={focusSessions}
+                  onOpenPlanner={() => setActiveTab('planner')}
+                  onOpenTodos={() => setActiveTab('todos')}
+                />
+
+                <AchievementsPanel
+                  summary={monthlySummary}
+                  onOpenStudy={() => setActiveTab('study')}
+                  onOpenTodos={() => setActiveTab('todos')}
                 />
 
                 {/* Tác vụ nhanh hôm nay: Tích phát là biểu đồ nhảy số ngay */}
@@ -886,6 +907,7 @@ function MainApp() {
         user={user}
         profile={profile}
         streakStats={streakStats}
+        monthlySummary={monthlySummary}
         onClose={() => setProfileModalOpen(false)}
         onUpdateProfile={updateProfile}
         onSignInGoogle={signInGoogle}
