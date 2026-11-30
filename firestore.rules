@@ -1,0 +1,377 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Chặn toàn bộ truy cập mặc định
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Các hàm kiểm tra cơ bản
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Quản trị viên được xác thực bằng email đã xác minh
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == '6751071089@st.utc2.edu.vn' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Kiểm tra người dùng có đang bị Admin tạm khóa không
+    function isSuspended() {
+      return exists(/databases/$(database)/documents/userModeration/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/userModeration/$(request.auth.uid)).data.status == 'suspended';
+    }
+
+    // Kiểm tra hợp lệ hồ sơ người dùng
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'motto', 'avatarData', 'studyBackdrop',
+        'focusDefaultMinutes', 'breakLimitMinutes', 'themeMode',
+        'customReminders', 'youtubePresets', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'displayName', 'motto', 'avatarData', 'studyBackdrop',
+        'focusDefaultMinutes', 'breakLimitMinutes', 'themeMode',
+        'customReminders', 'youtubePresets', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      isValidId(data.ownerId) &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 80 &&
+      data.motto is string &&
+      data.motto.size() <= 200 &&
+      data.avatarData is string &&
+      data.avatarData.size() <= 320000 &&
+      data.studyBackdrop is string &&
+      data.studyBackdrop.size() <= 320000 &&
+      data.focusDefaultMinutes is number &&
+      data.focusDefaultMinutes >= 5 &&
+      data.focusDefaultMinutes <= 240 &&
+      data.breakLimitMinutes is number &&
+      data.breakLimitMinutes >= 1 &&
+      data.breakLimitMinutes <= 60 &&
+      data.themeMode in ['light', 'dark'] &&
+      data.customReminders is list &&
+      data.customReminders.size() <= 20 &&
+      (data.customReminders.size() == 0 || (data.customReminders[0] is string && data.customReminders[0].size() <= 200)) &&
+      data.youtubePresets is list &&
+      data.youtubePresets.size() <= 15 &&
+      (data.youtubePresets.size() == 0 || (data.youtubePresets[0] is string && data.youtubePresets[0].size() <= 300)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ mục tiêu kế hoạch
+    function isValidPlan(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'mode', 'sessionSlot', 'dateKey',
+        'targetMinutes', 'completed', 'reminderTime', 'note',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'mode', 'sessionSlot', 'dateKey',
+        'targetMinutes', 'completed', 'reminderTime', 'note',
+        'reflectionNote', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      isValidId(data.ownerId) &&
+      data.title is string &&
+      data.title.size() >= 1 &&
+      data.title.size() <= 140 &&
+      data.mode in ['week', 'day', 'session'] &&
+      data.sessionSlot in ['morning', 'afternoon', 'evening', 'all'] &&
+      data.dateKey is string &&
+      data.dateKey.size() >= 4 &&
+      data.dateKey.size() <= 20 &&
+      data.targetMinutes is number &&
+      data.targetMinutes >= 1 &&
+      data.targetMinutes <= 600 &&
+      data.completed is bool &&
+      data.reminderTime is string &&
+      data.reminderTime.size() <= 10 &&
+      data.note is string &&
+      data.note.size() <= 300 &&
+      (!('reflectionNote' in data) || (data.reflectionNote is string && data.reflectionNote.size() <= 600)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ To-do có ảnh bằng chứng
+    function isValidTodo(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'focusMinutes', 'dateKey',
+        'completed', 'evidenceImage', 'completedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'focusMinutes', 'dateKey',
+        'completed', 'evidenceImage', 'completedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      isValidId(data.ownerId) &&
+      data.title is string &&
+      data.title.size() >= 1 &&
+      data.title.size() <= 140 &&
+      data.focusMinutes is number &&
+      data.focusMinutes >= 0 &&
+      data.focusMinutes <= 600 &&
+      data.dateKey is string &&
+      data.dateKey.size() >= 4 &&
+      data.dateKey.size() <= 20 &&
+      data.completed is bool &&
+      data.evidenceImage is string &&
+      data.evidenceImage.size() <= 320000 &&
+      (!data.completed || data.evidenceImage.size() >= 10) &&
+      data.completedAt is string &&
+      data.completedAt.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ phiên tập trung
+    function isValidFocusSession(data) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'sessionSlot', 'minutes',
+        'overtimeBreaks', 'note', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'dateKey', 'sessionSlot', 'minutes',
+        'overtimeBreaks', 'note', 'createdAt'
+      ]) &&
+      data.ownerId is string &&
+      isValidId(data.ownerId) &&
+      data.dateKey is string &&
+      data.dateKey.size() >= 4 &&
+      data.dateKey.size() <= 20 &&
+      data.sessionSlot in ['morning', 'afternoon', 'evening'] &&
+      data.minutes is number &&
+      data.minutes >= 1 &&
+      data.minutes <= 480 &&
+      data.overtimeBreaks is number &&
+      data.overtimeBreaks >= 0 &&
+      data.overtimeBreaks <= 50 &&
+      data.note is string &&
+      data.note.size() <= 160 &&
+      data.createdAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ nhận xét cuối ngày học tập
+    function isValidDailyReview(data) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'rating', 'summary',
+        'lessonLearned', 'tomorrowFocus', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'dateKey', 'rating', 'summary',
+        'lessonLearned', 'tomorrowFocus', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      isValidId(data.ownerId) &&
+      data.dateKey is string &&
+      data.dateKey.size() >= 4 &&
+      data.dateKey.size() <= 20 &&
+      data.rating is number &&
+      data.rating >= 1 &&
+      data.rating <= 5 &&
+      data.summary is string &&
+      data.summary.size() >= 1 &&
+      data.summary.size() <= 800 &&
+      data.lessonLearned is string &&
+      data.lessonLearned.size() <= 400 &&
+      data.tomorrowFocus is string &&
+      data.tomorrowFocus.size() <= 240 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ trạng thái kiểm duyệt tài khoản
+    function isValidUserModeration(data) {
+      return data.keys().hasAll(['userId', 'status', 'reason', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'status', 'reason', 'updatedBy', 'updatedAt']) &&
+        data.userId is string &&
+        isValidId(data.userId) &&
+        data.status in ['active', 'suspended'] &&
+        data.reason is string &&
+        data.reason.size() <= 240 &&
+        data.updatedBy is string &&
+        data.updatedBy == request.auth.uid &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    // Kiểm tra hợp lệ cấu hình toàn trang web
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'maintenanceMode', 'maintenanceMessage', 'announcement',
+        'announcementType', 'allowGuestDemo', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'maintenanceMode', 'maintenanceMessage', 'announcement',
+        'announcementType', 'allowGuestDemo', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.maintenanceMode is bool &&
+      data.maintenanceMessage is string &&
+      data.maintenanceMessage.size() <= 240 &&
+      data.announcement is string &&
+      data.announcement.size() <= 240 &&
+      data.announcementType in ['info', 'warning'] &&
+      data.allowGuestDemo is bool &&
+      data.updatedBy is string &&
+      data.updatedBy == request.auth.uid &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    // Hồ sơ cá nhân
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+        isValidUserProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'motto', 'avatarData', 'studyBackdrop',
+          'focusDefaultMinutes', 'breakLimitMinutes', 'themeMode',
+          'customReminders', 'youtubePresets', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Kế hoạch kỷ luật
+    match /plans/{planId} {
+      allow get: if isValidId(planId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(planId) && isSignedIn() && !isSuspended() &&
+        isValidPlan(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(planId) && (isOwner(existing().ownerId) || isAdmin()) &&
+        (isAdmin() || !isSuspended()) &&
+        isValidPlan(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'reflectionNote', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['reflectionNote', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'mode', 'sessionSlot', 'dateKey',
+            'targetMinutes', 'reminderTime', 'note', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'mode', 'sessionSlot', 'dateKey',
+            'targetMinutes', 'reminderTime', 'note', 'reflectionNote', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(planId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // To-do có ảnh bằng chứng
+    match /todos/{todoId} {
+      allow get: if isValidId(todoId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(todoId) && isSignedIn() && !isSuspended() &&
+        isValidTodo(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(todoId) && (isOwner(existing().ownerId) || isAdmin()) &&
+        (isAdmin() || !isSuspended()) &&
+        isValidTodo(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed', 'evidenceImage', 'completedAt', 'focusMinutes', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'focusMinutes', 'dateKey', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(todoId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // Phiên tập trung trong phòng học
+    match /focusSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(sessionId) && isSignedIn() && !isSuspended() &&
+        isValidFocusSession(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(sessionId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // Nhận xét tổng kết cuối ngày học tập
+    match /dailyReviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(reviewId) && isSignedIn() && !isSuspended() &&
+        isValidDailyReview(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(reviewId) && (isOwner(existing().ownerId) || isAdmin()) &&
+        (isAdmin() || !isSuspended()) &&
+        isValidDailyReview(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rating', 'summary', 'lessonLearned', 'tomorrowFocus', 'updatedAt'
+        ]);
+      allow delete: if isValidId(reviewId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // Kiểm duyệt trạng thái tài khoản (chỉ Admin thay đổi, người dùng được đọc trạng thái của mình)
+    match /userModeration/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && isAdmin() &&
+        isValidUserModeration(incoming()) &&
+        incoming().userId == userId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Cấu hình điều khiển toàn trang web (bảo trì, thông báo hệ thống)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'global';
+      allow list: if false;
+      allow create, update: if isValidId(configId) && configId == 'global' &&
+        isAdmin() &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

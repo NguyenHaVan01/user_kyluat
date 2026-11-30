@@ -1,0 +1,6 @@
+{
+  "name": "Tự Chủ — Theo Dõi Kỷ Luật & Phòng Học Cá Nhân",
+  "description": "Ứng dụng rèn luyện kỷ luật cá nhân với kế hoạch tuần/ngày/buổi, biểu đồ thống kê tức thì, To-do có ảnh bằng chứng và phòng học tập trung tích hợp.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

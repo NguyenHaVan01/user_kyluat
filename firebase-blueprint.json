@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cài đặt cá nhân hóa, hình nền phòng học, danh sách nhạc và câu nhắc nhở của từng tài khoản.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "motto": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "avatarData": {
+          "type": "string",
+          "maxLength": 320000
+        },
+        "studyBackdrop": {
+          "type": "string",
+          "maxLength": 320000
+        },
+        "focusDefaultMinutes": {
+          "type": "number"
+        },
+        "breakLimitMinutes": {
+          "type": "number"
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "customReminders": {
+          "type": "array",
+          "description": "Danh sách tối đa 20 câu nhắc nhở cá nhân hóa"
+        },
+        "youtubePresets": {
+          "type": "array",
+          "description": "Danh sách tối đa 15 video/playlist YouTube cá nhân"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "motto",
+        "avatarData",
+        "studyBackdrop",
+        "focusDefaultMinutes",
+        "breakLimitMinutes",
+        "themeMode",
+        "customReminders",
+        "youtubePresets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DisciplinePlan": {
+      "title": "DisciplinePlan",
+      "description": "Mục tiêu kỷ luật theo chế độ tuần, ngày hoặc buổi.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["week", "day", "session"]
+        },
+        "sessionSlot": {
+          "type": "string",
+          "enum": ["morning", "afternoon", "evening", "all"]
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "targetMinutes": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "reminderTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "reflectionNote": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Ghi chú chi tiết hoặc bài học rút kinh nghiệm sau khi hoàn thành mục tiêu"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "mode",
+        "sessionSlot",
+        "dateKey",
+        "targetMinutes",
+        "completed",
+        "reminderTime",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EvidenceTodo": {
+      "title": "EvidenceTodo",
+      "description": "Công việc To-do yêu cầu thời gian tập trung và hình ảnh bằng chứng khi hoàn thành.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "focusMinutes": {
+          "type": "number"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "evidenceImage": {
+          "type": "string",
+          "maxLength": 320000
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "focusMinutes",
+        "dateKey",
+        "completed",
+        "evidenceImage",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Nhật ký phiên học tập trung thực tế từ Phòng học cá nhân.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "sessionSlot": {
+          "type": "string",
+          "enum": ["morning", "afternoon", "evening"]
+        },
+        "minutes": {
+          "type": "number"
+        },
+        "overtimeBreaks": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "sessionSlot",
+        "minutes",
+        "overtimeBreaks",
+        "note",
+        "createdAt"
+      ]
+    },
+    "DailyReview": {
+      "title": "DailyReview",
+      "description": "Nhận xét và tự đánh giá cuối ngày học tập của từng người dùng.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "lessonLearned": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "tomorrowFocus": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "rating",
+        "summary",
+        "lessonLearned",
+        "tomorrowFocus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserModeration": {
+      "title": "UserModeration",
+      "description": "Trạng thái kiểm duyệt tài khoản do quản trị viên thiết lập.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "status", "reason", "updatedBy", "updatedAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Cấu hình điều khiển toàn trang web do quản trị viên thiết lập.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "announcement": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "announcementType": {
+          "type": "string",
+          "enum": ["info", "warning"]
+        },
+        "allowGuestDemo": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "maintenanceMode",
+        "maintenanceMessage",
+        "announcement",
+        "announcementType",
+        "allowGuestDemo",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Hồ sơ cá nhân hóa theo từng tài khoản người dùng"
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/DisciplinePlan" },
+      "description": "Danh sách mục tiêu kỷ luật theo tuần, ngày và buổi"
+    },
+    "/todos/{todoId}": {
+      "schema": { "$ref": "#/entities/EvidenceTodo" },
+      "description": "Danh sách To-do kèm ảnh bằng chứng hoàn thành"
+    },
+    "/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Nhật ký các phiên tập trung thực tế trong phòng học"
+    },
+    "/dailyReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/DailyReview" },
+      "description": "Nhận xét tổng kết cuối ngày học tập của từng người dùng"
+    },
+    "/userModeration/{userId}": {
+      "schema": { "$ref": "#/entities/UserModeration" },
+      "description": "Trạng thái khóa hoặc mở khóa tài khoản do Admin quản lý"
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Cấu hình điều khiển toàn trang web (bảo trì, thông báo hệ thống)"
+    }
+  }
+}
